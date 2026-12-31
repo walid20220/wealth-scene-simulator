@@ -1,6 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
-<head>
+<html lang="ar" dir="rtl"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
@@ -10,6 +9,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Wealth Scene">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230b0f0e'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='%232ee6a8' font-family='Arial' font-weight='bold'%3E$%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Wealth Scene Simulator — محاكي الثروة</title>
 <style>
 :root{
@@ -127,6 +128,8 @@ input[type=range]{width:100%;height:52px;accent-color:var(--green2)}
 
 /* assets */
 .asset .spark{flex:0 0 76px}
+.asset .rowMain strong{white-space:normal;overflow:visible}
+@media(max-width:480px){.asset .spark{display:none}}
 .change{font-weight:800;direction:ltr;unicode-bidi:isolate}
 .change.up{color:var(--green)}.change.down{color:var(--red)}
 .stepper{display:flex;align-items:center;gap:8px}
@@ -207,25 +210,26 @@ body.scene #sceneHint{display:block;animation:fadeHint 4s forwards}
 <body>
 <div id="bannerWrap" aria-live="polite"></div>
 
-<div class="app" id="app"></div>
+<div class="app" id="app"><header><div class="avatar">W</div><div class="hello"><small>مرحباً بعودتك</small><strong>Walid</strong></div><button class="langBtn" id="langBtn" type="button">EN</button><button class="sceneBtn" id="sceneBtn" type="button">▶ مشهد</button></header><main class="view active"><h2 class="sec" style="margin-top:4px">الملف الشخصي</h2><div class="panel"><label class="f">الاسم الظاهر</label><input type="text" id="nameIn" value="Walid"><label class="f">اسم البنك</label><input type="text" id="bankIn" value="Atlas Bank"><div class="grid2"><div><label class="f">الرصيد</label><input type="number" id="balIn" inputmode="decimal" value="48230"></div><div><label class="f">العملة</label><select id="curIn"><option value="USD" selected="">USD $</option><option value="EUR">EUR €</option><option value="MAD">MAD د.م.</option><option value="SAR">SAR ر.س</option><option value="AED">AED د.إ</option><option value="GBP">GBP £</option></select></div></div><label class="f">آخر 4 أرقام من البطاقة</label><input type="text" id="cardIn" inputmode="numeric" maxlength="4" value="4821"><label class="f">اللغة</label><select id="langIn"><option value="ar" selected="">العربية</option><option value="en">English</option></select></div><h2 class="sec">📱 تثبيت على الهاتف</h2><div class="panel"><p class="note">زر التثبيت يفتح حوار تثبيت المتصفح الحقيقي إن كان متاحاً. إن لم يكن متاحاً داخل هذه النافذة، حمّل ملف HTML المستقل ثم أضفه إلى الشاشة الرئيسية بالخطوات أسفله.</p><button class="bigBtn gold" id="downloadBtn" type="button">⬇ تحميل ملف HTML</button><button class="bigBtn secondary" id="installBtn" type="button">📲 تثبيت على الهاتف</button><p class="note" id="installHint">حوار التثبيت غير متاح داخل هذه النافذة. حمّل ملف HTML ثم اتبع خطوات «إضافة إلى الشاشة الرئيسية» أسفله.</p><p><strong>أندرويد (Chrome)</strong></p><ol class="steps"><li>جرّب زر «تثبيت على الهاتف» أولاً؛ إن لم يظهر حوار التثبيت، حمّل ملف HTML من الزر أعلاه.</li><li>افتح الملف بمتصفح Chrome في هاتفك.</li><li>اضغط ⋮ في الأعلى ثم «إضافة إلى الشاشة الرئيسية».</li><li>سيظهر كتطبيق على شاشتك، ويعمل بلا إنترنت.</li></ol><p><strong>آيفون (Safari)</strong></p><ol class="steps"><li>حمّل ملف HTML وافتحه في Safari.</li><li>اضغط زر المشاركة ⬆ في الأسفل.</li><li>اختر «إضافة إلى الشاشة الرئيسية».</li></ol></div><button class="bigBtn danger" id="resetBtn" type="button">إعادة تعيين كل شيء</button><p class="note" style="text-align:center;margin-top:18px">محاكاة خيالية لصناعة المحتوى والمشاهد فقط — ليست بنكاً ولا مالاً حقيقياً.</p></main></div>
 <div id="sceneHint"></div>
-<div id="toast" role="status"></div>
+<div id="toast" role="status" class=""></div>
 
 <div id="lock" aria-hidden="true">
-  <div class="lockDate" id="lockDate"></div>
-  <div class="lockTime" id="lockTime">--:--</div>
+  <div class="lockDate" id="lockDate">الخميس، 31 دجنبر</div>
+  <div class="lockTime" id="lockTime">00:32</div>
   <div id="lockNotifs"></div>
   <p class="lockHint" id="lockHint"></p>
   <button id="unlockBtn" type="button"></button>
 </div>
 
-<nav id="bottomNav"><div class="navInner" id="navInner"></div></nav>
+<nav id="bottomNav"><div class="navInner" id="navInner"><button class="navBtn" data-nav="home" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 12 3l9 8"></path><path d="M5 10v10h14V10"></path></svg><span>الرئيسية</span></button><button class="navBtn" data-nav="wallet" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5"></path><path d="M4 15c4-6 7 2 11-4l5-6"></path></svg><span>المحفظة</span></button><button class="navBtn" data-nav="alerts" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg><span>التنبيهات</span></button><button class="navBtn" data-nav="scenes" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="m10 9 5 3-5 3z"></path></svg><span>المشاهد</span></button><button class="navBtn active" data-nav="settings" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"></path></svg><span>الإعدادات</span></button></div></nav>
 
+<script>window.__EXPORTED_STATE__={"lang":"ar","name":"Walid","bank":"Atlas Bank","balance":48230,"currency":"USD","cardLast4":"4821","hideBalance":false,"tx":[{"id":1,"nameKey":"saleFrom","name":"","amt":899,"when":"10:01","icon":"🛍️"},{"id":2,"nameKey":"saleFrom","name":"","amt":649,"when":"10:03","icon":"🛍️"},{"id":3,"nameKey":"saleFrom","name":"","amt":1249,"when":"10:05","icon":"🛍️"}],"assets":[{"sym":"BTC","name":"Bitcoin","price":97420,"change":4.8,"qty":0.84,"icon":"₿"},{"sym":"ETH","name":"Ethereum","price":3412,"change":3.1,"qty":12.5,"icon":"Ξ"},{"sym":"SOL","name":"Solana","price":214,"change":-1.9,"qty":140,"icon":"◎"},{"sym":"AAPL","name":"Apple","price":232,"change":1.4,"qty":320,"icon":"🍎"},{"sym":"NVDA","name":"NVIDIA","price":138,"change":6.2,"qty":560,"icon":"🟩"},{"sym":"TSLA","name":"Tesla","price":342,"change":-2.6,"qty":96,"icon":"🚗"}],"store":{"name":"MOROCCAN TIME","products":"Hoodie, Cap, T-Shirt, Jacket","count":20,"minGap":3,"maxGap":8,"minAmt":199,"maxAmt":899,"sound":true,"vibrate":true,"volume":15,"soundType":"cash","addToBalance":true,"lockNotifs":true,"sysNotif":false},"orders":[{"id":1798677041570.9905,"store":"MOROCCAN TIME","product":"Jacket","amt":720,"when":"00:30"},{"id":1798677032855.1929,"store":"MOROCCAN TIME","product":"T-Shirt","amt":493,"when":"00:30"}],"scenes":[]};</script>
 <script id="app-script">
 "use strict";
 /* ============ i18n ============ */
 var T = {
-ar:{dir:"rtl",hello:"مرحباً بعودتك",scene:"مشهد",balance:"الرصيد الإجمالي",thisMonth:"هذا الشهر",
+ar:{dir:"rtl",hello:"مرحباً بعودتك",scene:"مشهد",balance:"الرصيد الإجمالي",thisMonth:"هذا الشهر",today:"اليوم",
  income:"دخل",expense:"مصروف",notify:"تنبيه",lock:"قفل الشاشة",recent:"آخر المعاملات",add:"إضافة",
  home:"الرئيسية",wallet:"المحفظة",alerts:"التنبيهات",scenes:"المشاهد",settings:"الإعدادات",
  addTx:"إضافة معاملة",txName:"اسم المعاملة",txAmount:"المبلغ",txType:"النوع",save:"حفظ",
@@ -267,7 +271,7 @@ ar:{dir:"rtl",hello:"مرحباً بعودتك",scene:"مشهد",balance:"الر
  sysDenied:"لم تُمنح صلاحية الإشعارات",sysOn:"إشعارات الهاتف مفعّلة ✓",
  downloaded:"تم تحميل الملف ✓ افتحه في Chrome ثم أضفه للشاشة الرئيسية",
  fillTx:"اكتب اسم المعاملة والمبلغ أولاً",fillScene:"اكتب اسماً للمشهد أولاً"},
-en:{dir:"ltr",hello:"Welcome back",scene:"Scene",balance:"Total balance",thisMonth:"this month",
+en:{dir:"ltr",hello:"Welcome back",scene:"Scene",balance:"Total balance",thisMonth:"this month",today:"today",
  income:"Income",expense:"Expense",notify:"Alert",lock:"Lock screen",recent:"Recent transactions",add:"Add",
  home:"Home",wallet:"Wallet",alerts:"Alerts",scenes:"Scenes",settings:"Settings",
  addTx:"Add transaction",txName:"Transaction name",txAmount:"Amount",txType:"Type",save:"Save",
@@ -367,12 +371,14 @@ function money(n,dec){
   var v=Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:dec===0?0:2,maximumFractionDigits:dec===0?0:2});
   var sym=CUR[state.currency]||"$";
   /* Arabic-script symbols (د.م. / ر.س) read after the number, Latin ones before it */
-  return /[\u0600-\u06FF]/.test(sym)?v+" "+sym:sym+v;
+  var neg=n<0&&/[1-9]/.test(v)?"−":"";
+  return neg+(/[\u0600-\u06FF]/.test(sym)?v+" "+sym:sym+v);
 }
 function moneyHtml(n,dec,prefix){
   return '<bdi class="money" dir="ltr">'+(prefix||"")+money(n,dec)+'</bdi>';
 }
 function isolateText(s){return "\u2066"+s+"\u2069"}
+function monthKey(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)}
 function nowTime(){var d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
 function toast(msg){var el=$("#toast");el.textContent=msg;el.classList.add("show");
   clearTimeout(toast._t);toast._t=setTimeout(function(){el.classList.remove("show")},2600)}
@@ -435,7 +441,7 @@ function fireOrder(order){
   state.orders.unshift(order);state.orders=state.orders.slice(0,40);
   if(state.store.addToBalance){
     state.balance+=order.amt;
-    state.tx.unshift({id:Date.now(),name:order.store+" — "+order.product,nameKey:"",amt:order.amt,when:order.when,icon:"🛍️"});
+    state.tx.unshift({id:Date.now(),name:order.store+" — "+order.product,nameKey:"",amt:order.amt,when:order.when,m:monthKey(),icon:"🛍️"});
   }
   persist();
   var ae=document.activeElement;
@@ -570,6 +576,7 @@ document.addEventListener("click",function(){
 
 /* ============ templates ============ */
 function applyTemplate(n){
+  state.assets.forEach(function(a){DEFAULTS.assets.forEach(function(d){if(d.sym===a.sym)a.change=d.change})});
   if(n===1){state.balance=1245800;state.tx=[
     {id:1,nameKey:"salary",name:"",amt:45000,when:"08:00",icon:"💼"},
     {id:2,nameKey:"transfer",name:"",amt:120000,when:"09:30",icon:"🏦"},
@@ -579,7 +586,7 @@ function applyTemplate(n){
     {id:2,nameKey:"saleFrom",name:"",amt:649,when:"10:03",icon:"🛍️"},
     {id:3,nameKey:"saleFrom",name:"",amt:1249,when:"10:05",icon:"🛍️"}]}
   if(n===3){state.balance=386400;
-    state.assets.forEach(function(a){a.change=Math.abs(a.change)*1.8});
+    state.assets.forEach(function(a){a.change=Math.round(Math.abs(a.change)*18)/10});
     state.tx=[{id:1,nameKey:"cryptoProfit",name:"",amt:54200,when:"07:45",icon:"🚀"},
              {id:2,nameKey:"transfer",name:"",amt:20000,when:"09:10",icon:"🏦"}]}
   if(n===4){state.balance=7350;state.tx=[
@@ -606,7 +613,7 @@ function headerHtml(){
    '<button class="sceneBtn" id="sceneBtn" type="button">▶ '+t("scene")+'</button></header>';
 }
 function balanceHtml(){
-  var month=state.tx.reduce(function(s,x){return s+x.amt},0);
+  var month=state.tx.reduce(function(s,x){return !x.m||x.m===monthKey()?s+x.amt:s},0);
   return '<section class="balanceCard"><div class="lbl">'+t("balance")+'</div>'+
    '<div class="balanceRow"><div class="balance">'+(state.hideBalance?"••••••":money(state.balance))+'</div>'+
    '<button class="eyeBtn" id="eyeBtn" type="button" aria-label="show/hide">'+(state.hideBalance?"🙈":"👁️")+'</button></div>'+
@@ -639,6 +646,8 @@ function homeHtml(){
 }
 function walletHtml(){
   var total=state.assets.reduce(function(s,a){return s+a.price*a.qty},0);
+  var prev=state.assets.reduce(function(s,a){return s+a.price*a.qty/(1+a.change/100)},0);
+  var pct=prev?(total/prev-1)*100:0;
   var rows=state.assets.map(function(a,i){
     return '<div class="row asset"><span class="rowIcon">'+a.icon+'</span>'+
      '<span class="rowMain"><strong><bdi dir="ltr">'+a.sym+'</bdi> · '+esc(a.name)+'</strong><small>'+moneyHtml(a.price,0)+' · '+t("holdings")+': <bdi dir="ltr">'+a.qty+'</bdi></small></span>'+
@@ -651,7 +660,7 @@ function walletHtml(){
   }).join("");
   return '<section class="balanceCard"><div class="lbl">'+t("portfolio")+'</div>'+
    '<div class="balanceRow"><div class="balance">'+money(total,0)+'</div></div>'+
-   '<div class="delta"><bdi class="money" dir="ltr">▲ +8.4%</bdi> · '+t("thisMonth")+'</div></section>'+
+   '<div class="delta"><bdi class="money" dir="ltr">'+(pct>=0?"▲ +":"▼ ")+pct.toFixed(1)+'%</bdi> · '+t("today")+'</div></section>'+
    '<h2 class="sec">'+t("assets")+'</h2><div class="panel">'+rows+'</div>';
 }
 function toggleRow(key,label,sub){
@@ -769,7 +778,7 @@ function bind(){
     var name=$("#txNameIn").value.trim(),amt=parseFloat($("#txAmtIn").value),
         sign=parseInt($("#txTypeIn").value,10);
     if(!name||!(amt>0)){toast(t("fillTx"));return}
-    state.tx.unshift({id:Date.now(),name:name,nameKey:"",amt:sign*amt,when:nowTime(),
+    state.tx.unshift({id:Date.now(),name:name,nameKey:"",amt:sign*amt,when:nowTime(),m:monthKey(),
       icon:sign>0?"💰":"🧾"});
     state.balance+=sign*amt;showTxForm=false;persist();render();toast(t("saved"));
   });
@@ -862,7 +871,7 @@ function downloadHtml(){
   var html="<!doctype html>\n"+root.outerHTML;
   var payload=JSON.stringify(state).replace(/</g,"\\u003c");
   html=html.replace('<script id="app-script">',
-    '<script>window.__EXPORTED_STATE__='+payload+';<\/script>\n<script id="app-script">');
+    function(){return '<script>window.__EXPORTED_STATE__='+payload+';<\/script>\n<script id="app-script">'});
   var blob=new Blob([html],{type:"text/html;charset=utf-8"});
   var a=document.createElement("a");
   a.href=URL.createObjectURL(blob);
@@ -906,6 +915,8 @@ function installApp(){
 }
 document.addEventListener("pointerdown",ensureAudio,{once:true});
 render();tickClock();
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});
 </script>
-</body>
-</html>
+
+
+</body></html>
