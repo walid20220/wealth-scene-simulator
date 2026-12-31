@@ -1,0 +1,911 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0f0e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wealth Scene">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230b0f0e'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='%232ee6a8' font-family='Arial' font-weight='bold'%3E$%3C/text%3E%3C/svg%3E">
+<title>Wealth Scene Simulator — محاكي الثروة</title>
+<style>
+:root{
+  --bg:#0b0f0e; --panel:#141a18; --panel2:#1a221f; --line:#26312c;
+  --text:#f2f5f3; --muted:#9fb0a7; --green:#2ee6a8; --green2:#12b981;
+  --gold:#e8c268; --red:#ff6b6b; --radius:20px;
+  --bottom-pad:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Kufi Arabic","Noto Sans Arabic",Arial,sans-serif}
+body{padding-bottom:calc(124px + var(--bottom-pad))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.app{max-width:560px;margin:0 auto;padding:16px 16px 8px}
+@media(min-width:900px){.app{max-width:620px;padding-top:28px}}
+@media(max-width:480px){
+  header{gap:8px}
+  .avatar{width:46px;height:46px;flex-basis:46px;font-size:18px}
+  .hello{min-width:76px}
+  .hello small{display:none}
+  .hello strong{font-size:17px}
+  .langBtn{min-width:54px;padding:0 8px}
+  .sceneBtn{padding:0 10px;font-size:13.5px;white-space:nowrap}
+}
+
+/* header */
+header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.avatar{width:52px;height:52px;border-radius:50%;flex:0 0 52px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--green),#0e7a5f);color:#04150e;font-weight:800;font-size:20px}
+.hello{flex:1;min-width:0}
+.hello small{color:var(--muted);display:block;font-size:13px}
+.hello strong{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.langBtn{min-height:52px;min-width:76px;padding:0 16px;border-radius:16px;background:var(--panel2);
+  border:1px solid var(--line);font-weight:800;font-size:16px}
+.sceneBtn{min-height:52px;padding:0 16px;border-radius:16px;background:var(--green);color:#04150e;font-weight:800;font-size:15px}
+
+/* balance */
+.balanceCard{border-radius:26px;padding:22px;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#123c2e 0%,#0d2a20 55%,#1d2b12 100%);border:1px solid #24503f}
+.balanceCard:after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(46,230,168,.28),transparent 70%);top:-110px;inset-inline-end:-70px}
+.balanceCard .lbl{color:#b9d8cb;font-size:14px;position:relative;z-index:1}
+.balanceRow{display:flex;align-items:center;gap:10px;position:relative;z-index:1}
+.balance{font-size:clamp(34px,9vw,46px);font-weight:800;letter-spacing:-.5px;direction:ltr;unicode-bidi:isolate}
+.eyeBtn{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;font-size:22px;flex:0 0 52px}
+.delta{color:var(--green);font-weight:700;position:relative;z-index:1;margin-top:2px}
+.bankCard{margin-top:18px;border-radius:20px;padding:18px;position:relative;z-index:1;min-height:150px;
+  background:linear-gradient(120deg,#20262a,#10151a 60%,#2a2416);border:1px solid #39424a;
+  display:flex;flex-direction:column;justify-content:space-between}
+.bankCard .top{display:flex;justify-content:space-between;align-items:center;color:#d7dee3;font-weight:700}
+.chip{width:42px;height:30px;border-radius:7px;background:linear-gradient(135deg,#f0d48a,#b98f35)}
+.cardNum{direction:ltr;text-align:start;font-size:clamp(17px,5vw,21px);letter-spacing:2px;font-variant-numeric:tabular-nums}
+.bankCard .bot{display:flex;justify-content:space-between;color:#aeb9c0;font-size:13px;text-transform:uppercase;letter-spacing:1px}
+
+/* quick actions */
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.quick button{min-height:84px;border-radius:20px;background:var(--panel);border:1px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:700;padding:8px 2px}
+.quick .ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:21px;background:var(--panel2)}
+.quick button:active,.bigBtn:active,.navBtn:active{transform:scale(.97)}
+
+/* sections */
+h2.sec{font-size:19px;margin:22px 2px 12px;display:flex;justify-content:space-between;align-items:center}
+h2.sec button{color:var(--green);font-weight:800;min-height:48px;padding:0 10px;font-size:15px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.rowIcon{width:50px;height:50px;border-radius:16px;background:var(--panel2);display:grid;place-items:center;font-size:22px;flex:0 0 50px}
+.rowMain{flex:1;min-width:0}
+.rowMain strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rowMain small{color:var(--muted)}
+.amt{font-weight:800;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.money{direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap}
+.amt.pos{color:var(--green)} .amt.neg{color:var(--red)}
+.delBtn{width:48px;height:48px;border-radius:14px;background:var(--panel2);color:var(--red);font-size:19px;flex:0 0 48px}
+.empty{color:var(--muted);text-align:center;padding:22px 8px;line-height:1.7}
+
+/* forms */
+label.f{display:block;font-size:14px;color:var(--muted);margin:14px 0 7px;font-weight:700}
+input[type=text],input[type=number],select,textarea{width:100%;min-height:56px;border-radius:16px;
+  background:var(--panel2);border:1px solid var(--line);padding:12px 14px;font-size:17px;outline:none}
+textarea{min-height:76px;resize:vertical;line-height:1.6}
+input:focus,select:focus,textarea:focus{border-color:var(--green2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:420px){.grid2{grid-template-columns:1fr 1fr;gap:9px}}
+.bigBtn{width:100%;min-height:64px;border-radius:18px;background:var(--green);color:#04150e;
+  font-size:18px;font-weight:800;margin-top:16px;padding:12px}
+.bigBtn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.bigBtn.danger{background:var(--red);color:#2b0505}
+.bigBtn.gold{background:var(--gold);color:#241a02}
+.bigBtn:disabled{opacity:.45}
+.btnRow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btnRow .bigBtn{margin-top:12px}
+
+/* toggle + sliders */
+.toggleRow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:8px 0;border-bottom:1px solid var(--line)}
+.toggleRow:last-child{border-bottom:0}
+.toggleRow .t strong{display:block;font-size:16px}
+.toggleRow .t small{color:var(--muted);line-height:1.5;display:block;margin-top:2px}
+.switch{width:72px;height:44px;border-radius:999px;background:#333f39;position:relative;flex:0 0 72px;transition:.2s}
+.switch:after{content:"";position:absolute;top:5px;inset-inline-start:5px;width:34px;height:34px;border-radius:50%;background:#fff;transition:.2s}
+.switch[aria-checked=true]{background:var(--green2)}
+.switch[aria-checked=true]:after{transform:translateX(-28px)}
+html[dir=ltr] .switch[aria-checked=true]:after{transform:translateX(28px)}
+input[type=range]{width:100%;height:52px;accent-color:var(--green2)}
+.rangeVal{font-weight:800;color:var(--green);direction:ltr;unicode-bidi:embed}
+
+/* status */
+.status{display:flex;align-items:center;gap:12px;border-radius:18px;padding:16px;background:var(--panel2);border:1px solid var(--line);margin-bottom:6px}
+.dot{width:16px;height:16px;border-radius:50%;background:#5a6a62;flex:0 0 16px}
+.dot.on{background:var(--green);box-shadow:0 0 0 6px rgba(46,230,168,.18);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 11px rgba(46,230,168,.05)}}
+.status strong{display:block;font-size:17px}.status small{color:var(--muted)}
+
+/* assets */
+.asset .spark{flex:0 0 76px}
+.change{font-weight:800;direction:ltr;unicode-bidi:isolate}
+.change.up{color:var(--green)}.change.down{color:var(--red)}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{width:48px;height:48px;border-radius:14px;background:var(--panel2);font-size:24px;font-weight:800}
+
+/* templates / scenes */
+.tplGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tpl{min-height:104px;border-radius:20px;padding:16px;text-align:start;border:1px solid var(--line);background:var(--panel)}
+.tpl .e{font-size:30px;display:block;margin-bottom:8px}
+.tpl strong{display:block;font-size:16px}.tpl small{color:var(--muted);line-height:1.5;display:block;margin-top:3px}
+
+/* bottom nav */
+nav{position:fixed;bottom:0;left:0;right:0;z-index:40;background:rgba(13,18,16,.96);backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);padding:8px 8px calc(8px + var(--bottom-pad))}
+.navInner{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.navBtn{min-height:68px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  color:var(--muted);font-size:12.5px;font-weight:700;padding:6px 2px}
+.navBtn svg{width:27px;height:27px}
+.navBtn.active{background:var(--panel2);color:var(--green)}
+
+/* notification banner */
+#bannerWrap{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:10px;right:10px;z-index:90;
+  display:flex;flex-direction:column;gap:8px;pointer-events:none;max-width:540px;margin:0 auto}
+.banner{pointer-events:auto;width:100%;text-align:start;border-radius:24px;padding:14px 16px;
+  background:rgba(32,38,36,.97);border:1px solid #3a4741;box-shadow:0 18px 44px rgba(0,0,0,.55);
+  display:flex;gap:12px;align-items:flex-start;animation:drop .35s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes drop{from{transform:translateY(-130%);opacity:0}}
+.banner.hide{transition:.3s;transform:translateY(-130%);opacity:0}
+.banner .appIc{width:48px;height:48px;border-radius:14px;flex:0 0 48px;display:grid;place-items:center;font-size:24px;
+  background:linear-gradient(135deg,var(--green),#0e7a5f)}
+.banner .bMain{flex:1;min-width:0}
+.banner .bTop{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:12.5px}
+.banner strong{display:block;font-size:16px;margin:2px 0}
+.banner p{margin:0;color:#cfdad3;line-height:1.55;font-size:14.5px}
+.banner .money{color:var(--green);font-weight:800}
+.banner p,.lockNotif p{overflow-wrap:break-word}
+.banner bdi,.lockNotif bdi{display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+body.lockOpen #bannerWrap{display:none}
+
+/* lock screen */
+#lock{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;align-items:center;
+  padding:calc(54px + env(safe-area-inset-top,0px)) 18px calc(26px + var(--bottom-pad));
+  background:radial-gradient(120% 70% at 50% 0%,#175c43 0%,#0b2e21 45%,#060d0a 100%);overflow-y:auto}
+#lock.open{display:flex}
+#lock .lockDate{font-size:18px;color:#d9e8df;font-weight:600;text-align:center}
+#lock .lockTime{font-size:clamp(72px,20vw,104px);font-weight:800;line-height:1.05;direction:ltr;letter-spacing:-2px}
+#lockNotifs{width:100%;max-width:500px;display:flex;flex-direction:column;gap:9px;margin-top:26px}
+.lockNotif{border-radius:24px;padding:14px 16px;background:rgba(255,255,255,.14);backdrop-filter:blur(14px);
+  display:flex;gap:12px;align-items:flex-start;text-align:start;width:100%}
+.lockNotif .appIc{width:46px;height:46px;border-radius:13px;flex:0 0 46px;display:grid;place-items:center;font-size:23px;background:linear-gradient(135deg,var(--green),#0e7a5f)}
+.lockNotif strong{display:block}.lockNotif p{margin:2px 0 0;color:#e4efe8;line-height:1.55;font-size:14.5px}
+.lockNotif .money{color:#7dffcf;font-weight:800}
+#unlockBtn{margin-top:auto;width:100%;max-width:500px;min-height:68px;border-radius:999px;
+  background:rgba(255,255,255,.16);backdrop-filter:blur(10px);font-size:18px;font-weight:800;border:1px solid rgba(255,255,255,.25)}
+.lockHint{color:#bcd2c5;margin:14px 0 0;font-size:14px;text-align:center;line-height:1.6}
+
+/* scene mode */
+body.scene nav,body.scene header,body.scene .quick,body.scene .hideScene{display:none!important}
+body.scene{padding-bottom:20px}
+body.scene .app{padding-top:34px}
+#sceneHint{position:fixed;bottom:calc(22px + var(--bottom-pad));left:50%;transform:translateX(-50%);z-index:70;
+  background:rgba(20,26,24,.94);border:1px solid var(--line);padding:14px 20px;border-radius:999px;
+  font-weight:700;display:none;white-space:nowrap;max-width:94vw}
+body.scene #sceneHint{display:block;animation:fadeHint 4s forwards}
+@keyframes fadeHint{0%,75%{opacity:1}100%{opacity:0;visibility:hidden}}
+
+/* toast */
+#toast{position:fixed;bottom:calc(112px + var(--bottom-pad));left:50%;transform:translate(-50%,20px);z-index:95;
+  background:#e9f5ee;color:#0a1f16;font-weight:800;padding:15px 22px;border-radius:999px;opacity:0;pointer-events:none;
+  transition:.25s;max-width:92vw;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.4)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.steps{line-height:2;color:#d5dfd9;padding-inline-start:22px;margin:6px 0}
+.note{color:var(--muted);line-height:1.75;font-size:14.5px}
+.view{display:none}.view.active{display:block}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="bannerWrap" aria-live="polite"></div>
+
+<div class="app" id="app"></div>
+<div id="sceneHint"></div>
+<div id="toast" role="status"></div>
+
+<div id="lock" aria-hidden="true">
+  <div class="lockDate" id="lockDate"></div>
+  <div class="lockTime" id="lockTime">--:--</div>
+  <div id="lockNotifs"></div>
+  <p class="lockHint" id="lockHint"></p>
+  <button id="unlockBtn" type="button"></button>
+</div>
+
+<nav id="bottomNav"><div class="navInner" id="navInner"></div></nav>
+
+<script id="app-script">
+"use strict";
+/* ============ i18n ============ */
+var T = {
+ar:{dir:"rtl",hello:"مرحباً بعودتك",scene:"مشهد",balance:"الرصيد الإجمالي",thisMonth:"هذا الشهر",
+ income:"دخل",expense:"مصروف",notify:"تنبيه",lock:"قفل الشاشة",recent:"آخر المعاملات",add:"إضافة",
+ home:"الرئيسية",wallet:"المحفظة",alerts:"التنبيهات",scenes:"المشاهد",settings:"الإعدادات",
+ addTx:"إضافة معاملة",txName:"اسم المعاملة",txAmount:"المبلغ",txType:"النوع",save:"حفظ",
+ noTx:"لا توجد معاملات بعد.\nأضف أول معاملة من الزر أعلاه.",
+ portfolio:"قيمة المحفظة",assets:"الأصول",holdings:"الكمية",
+ storeTitle:"إشعارات المتجر",storeSub:"تحكّم كامل: الصوت، الاهتزاز، العدد، التوقيت والمبلغ.",
+ running:"الإشعارات تعمل الآن",stopped:"الإشعارات متوقفة",sent:"تم إرسال",remaining:"المتبقي",
+ nextIn:"التالي خلال",seconds:"ثانية",start:"▶ بدء الإشعارات",stop:"■ إيقاف فوري",testNow:"تجربة تنبيه الآن",
+ storeName:"اسم المتجر",products:"المنتجات (افصل بينها بفاصلة)",orderCount:"عدد الطلبات (0 = بلا نهاية)",
+ minGap:"أقصر مدة بين طلبين",maxGap:"أطول مدة بين طلبين",minAmt:"أصغر مبلغ طلب",maxAmt:"أكبر مبلغ طلب",
+ sound:"الصوت",soundSub:"صوت كاشير عند وصول كل طلب",vibrate:"الاهتزاز",vibrateSub:"اهتزاز الهاتف مع كل طلب",
+ volume:"مستوى الصوت",soundType:"نوع الصوت",cash:"كاشير",ding:"جرس خفيف",bell:"جرس متجر",
+ addToBalance:"إضافة المبلغ للرصيد",addToBalanceSub:"كل طلب يزيد رصيدك ومعاملاتك",
+ lockNotifs:"إظهارها في شاشة القفل",lockNotifsSub:"تتراكم الطلبات على شاشة القفل",
+ sysNotif:"إشعارات الهاتف",sysNotifSub:"إشعار نظام حقيقي أثناء فتح التطبيق",
+ enableSys:"تفعيل إشعارات الهاتف",history:"سجل الطلبات",clear:"مسح",noOrders:"لم يصل أي طلب بعد.",
+ newOrder:"طلب جديد!",orderBody:"طلب جديد في {store}: {product}",justNow:"الآن",
+ templates:"سيناريوهات جاهزة",savedScenes:"مشاهدي المحفوظة",sceneName:"اسم المشهد",
+ saveScene:"حفظ المشهد الحالي",noScenes:"لا توجد مشاهد محفوظة بعد.",load:"فتح",applied:"تم تطبيق المشهد ✓",
+ saved:"تم الحفظ ✓",deleted:"تم الحذف",
+ profile:"الملف الشخصي",yourName:"الاسم الظاهر",bankName:"اسم البنك",balanceEdit:"الرصيد",currency:"العملة",
+ cardLast4:"آخر 4 أرقام من البطاقة",language:"اللغة",
+ installTitle:"تثبيت على الهاتف",installSub:"زر التثبيت يفتح حوار تثبيت المتصفح الحقيقي إن كان متاحاً. إن لم يكن متاحاً داخل هذه النافذة، حمّل ملف HTML المستقل ثم أضفه إلى الشاشة الرئيسية بالخطوات أسفله.",
+ installReady:"المتصفح جاهز للتثبيت: اضغط زر «تثبيت على الهاتف» وسيظهر حوار التثبيت.",
+ installUnavailable:"حوار التثبيت غير متاح داخل هذه النافذة. حمّل ملف HTML ثم اتبع خطوات «إضافة إلى الشاشة الرئيسية» أسفله.",
+ alreadyInstalled:"التطبيق مثبّت ويعمل الآن كتطبيق على الشاشة الرئيسية ✓",
+ installAccepted:"تم التثبيت ✓ ستجد التطبيق على شاشتك الرئيسية",installDismissed:"أُلغي التثبيت. يمكنك المحاولة مرة أخرى في أي وقت.",
+ downloadHtml:"⬇ تحميل ملف HTML",installBtn:"تثبيت على الهاتف",
+ androidSteps:["جرّب زر «تثبيت على الهاتف» أولاً؛ إن لم يظهر حوار التثبيت، حمّل ملف HTML من الزر أعلاه.","افتح الملف بمتصفح Chrome في هاتفك.","اضغط ⋮ في الأعلى ثم «إضافة إلى الشاشة الرئيسية».","سيظهر كتطبيق على شاشتك، ويعمل بلا إنترنت."],
+ iphoneSteps:["حمّل ملف HTML وافتحه في Safari.","اضغط زر المشاركة ⬆ في الأسفل.","اختر «إضافة إلى الشاشة الرئيسية»."],
+ android:"أندرويد (Chrome)",iphone:"آيفون (Safari)",
+ reset:"إعادة تعيين كل شيء",resetConfirm:"اضغط مرة أخرى للتأكيد",
+ fictional:"محاكاة خيالية لصناعة المحتوى والمشاهد فقط — ليست بنكاً ولا مالاً حقيقياً.",
+ unlock:"اسحب أو اضغط للفتح",lockEmpty:"لا توجد إشعارات",
+ sceneHint:"انقر 3 مرات للخروج من وضع المشهد",
+ tpl1:"صباح المليونير",tpl1s:"رصيد كبير ودخل شهري",tpl2:"متجر فيرال",tpl2s:"طلبات متتالية من المتجر",
+ tpl3:"الكريبتو يطير",tpl3s:"محفظة صاعدة بقوة",tpl4:"يوم الراتب",tpl4s:"راتب ومصاريف عادية",
+ saleFrom:"مبيعة متجر",salary:"الراتب الشهري",rent:"الكراء",food:"مطعم",transfer:"تحويل وارد",cryptoProfit:"أرباح كريبتو",
+ sysDenied:"لم تُمنح صلاحية الإشعارات",sysOn:"إشعارات الهاتف مفعّلة ✓",
+ downloaded:"تم تحميل الملف ✓ افتحه في Chrome ثم أضفه للشاشة الرئيسية",
+ fillTx:"اكتب اسم المعاملة والمبلغ أولاً",fillScene:"اكتب اسماً للمشهد أولاً"},
+en:{dir:"ltr",hello:"Welcome back",scene:"Scene",balance:"Total balance",thisMonth:"this month",
+ income:"Income",expense:"Expense",notify:"Alert",lock:"Lock screen",recent:"Recent transactions",add:"Add",
+ home:"Home",wallet:"Wallet",alerts:"Alerts",scenes:"Scenes",settings:"Settings",
+ addTx:"Add transaction",txName:"Transaction name",txAmount:"Amount",txType:"Type",save:"Save",
+ noTx:"No transactions yet.\nAdd your first one with the button above.",
+ portfolio:"Portfolio value",assets:"Assets",holdings:"Holdings",
+ storeTitle:"Store notifications",storeSub:"Full control: sound, vibration, count, timing and amount.",
+ running:"Notifications are running",stopped:"Notifications stopped",sent:"Sent",remaining:"Remaining",
+ nextIn:"Next in",seconds:"s",start:"▶ Start notifications",stop:"■ Stop now",testNow:"Test an alert now",
+ storeName:"Store name",products:"Products (separate with commas)",orderCount:"Number of orders (0 = endless)",
+ minGap:"Shortest gap between orders",maxGap:"Longest gap between orders",minAmt:"Smallest order amount",maxAmt:"Largest order amount",
+ sound:"Sound",soundSub:"Cash-register sound on every order",vibrate:"Vibration",vibrateSub:"Phone vibrates with every order",
+ volume:"Volume",soundType:"Sound type",cash:"Cash register",ding:"Soft ding",bell:"Shop bell",
+ addToBalance:"Add amount to balance",addToBalanceSub:"Every order raises your balance and transactions",
+ lockNotifs:"Show on lock screen",lockNotifsSub:"Orders stack up on the lock screen",
+ sysNotif:"Phone notifications",sysNotifSub:"A real system notification while the app is open",
+ enableSys:"Enable phone notifications",history:"Order history",clear:"Clear",noOrders:"No orders yet.",
+ newOrder:"New order!",orderBody:"New order at {store}: {product}",justNow:"now",
+ templates:"Ready scenarios",savedScenes:"My saved scenes",sceneName:"Scene name",
+ saveScene:"Save current scene",noScenes:"No saved scenes yet.",load:"Open",applied:"Scene applied ✓",
+ saved:"Saved ✓",deleted:"Deleted",
+ profile:"Profile",yourName:"Display name",bankName:"Bank name",balanceEdit:"Balance",currency:"Currency",
+ cardLast4:"Card last 4 digits",language:"Language",
+ installTitle:"Install on your phone",installSub:"The install button opens the browser\u2019s real install dialog when one is available. If it is not available inside this window, download the standalone HTML file and add it to your home screen with the steps below.",
+ installReady:"Your browser is ready to install: tap \u201cInstall on phone\u201d and the install dialog will appear.",
+ installUnavailable:"No install dialog is available inside this window. Download the HTML file, then follow the \u201cAdd to Home screen\u201d steps below.",
+ alreadyInstalled:"Already installed \u2014 running as a home-screen app \u2713",
+ installAccepted:"Installed \u2713 Find it on your home screen",installDismissed:"Install dismissed. You can try again any time.",
+ downloadHtml:"⬇ Download HTML file",installBtn:"Install on phone",
+ androidSteps:["Try the \u201cInstall on phone\u201d button first; if no install dialog appears, download the HTML file above.","Open the file in Chrome on your phone.","Tap ⋮ at the top, then “Add to Home screen”.","It appears as an app on your screen and works offline."],
+ iphoneSteps:["Download the HTML file and open it in Safari.","Tap the Share button ⬆ at the bottom.","Choose “Add to Home Screen”."],
+ android:"Android (Chrome)",iphone:"iPhone (Safari)",
+ reset:"Reset everything",resetConfirm:"Tap again to confirm",
+ fictional:"A fictional simulation for content and scenes only — not a bank, not real money.",
+ unlock:"Swipe or tap to unlock",lockEmpty:"No notifications",
+ sceneHint:"Triple-tap to exit scene mode",
+ tpl1:"Millionaire morning",tpl1s:"Big balance, monthly income",tpl2:"Viral store",tpl2s:"Back-to-back store orders",
+ tpl3:"Crypto mooning",tpl3s:"A portfolio flying up",tpl4:"Payday",tpl4s:"Salary and normal spending",
+ saleFrom:"Store sale",salary:"Monthly salary",rent:"Rent",food:"Restaurant",transfer:"Incoming transfer",cryptoProfit:"Crypto profit",
+ sysDenied:"Notification permission not granted",sysOn:"Phone notifications enabled ✓",
+ downloaded:"File downloaded ✓ Open it in Chrome, then add it to your home screen",
+ fillTx:"Write a name and amount first",fillScene:"Write a scene name first"}
+};
+function t(k){return (T[state.lang]&&T[state.lang][k])||T.en[k]||k}
+
+/* ============ state ============ */
+var DEFAULTS = {
+ lang:"ar", name:"Walid", bank:"Atlas Bank", balance:128450.75, currency:"USD", cardLast4:"4821",
+ hideBalance:false,
+ tx:[
+  {id:1,nameKey:"salary",name:"",amt:8500,when:"09:12",icon:"💼"},
+  {id:2,nameKey:"saleFrom",name:"",amt:1249,when:"10:04",icon:"🛍️"},
+  {id:3,nameKey:"rent",name:"",amt:-950,when:"11:30",icon:"🏠"},
+  {id:4,nameKey:"cryptoProfit",name:"",amt:3420,when:"13:45",icon:"📈"},
+  {id:5,nameKey:"food",name:"",amt:-86,when:"14:20",icon:"🍽️"}
+ ],
+ assets:[
+  {sym:"BTC",name:"Bitcoin",price:97420,change:4.8,qty:0.84,icon:"₿"},
+  {sym:"ETH",name:"Ethereum",price:3412,change:3.1,qty:12.5,icon:"Ξ"},
+  {sym:"SOL",name:"Solana",price:214,change:-1.9,qty:140,icon:"◎"},
+  {sym:"AAPL",name:"Apple",price:232,change:1.4,qty:320,icon:"🍎"},
+  {sym:"NVDA",name:"NVIDIA",price:138,change:6.2,qty:540,icon:"🟩"},
+  {sym:"TSLA",name:"Tesla",price:342,change:-2.6,qty:95,icon:"🚗"}
+ ],
+ store:{name:"MOROCCAN TIME",products:"Hoodie, Cap, T-Shirt, Jacket",count:10,
+   minGap:5,maxGap:15,minAmt:199,maxAmt:899,sound:true,vibrate:true,volume:80,
+   soundType:"cash",addToBalance:true,lockNotifs:true,sysNotif:false},
+ orders:[], scenes:[]
+};
+var LS_KEY="wealth-scene-simulator-v1";
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function loadState(){
+  try{
+    var raw=localStorage.getItem(LS_KEY);
+    if(raw){var s=JSON.parse(raw);var d=clone(DEFAULTS);
+      for(var k in d){if(s[k]!==undefined)d[k]=s[k]}
+      d.store=Object.assign(clone(DEFAULTS.store),s.store||{});
+      return d;}
+  }catch(e){}
+  if(window.__EXPORTED_STATE__){
+    var d2=clone(DEFAULTS),s2=window.__EXPORTED_STATE__;
+    for(var k2 in d2){if(s2[k2]!==undefined)d2[k2]=s2[k2]}
+    d2.store=Object.assign(clone(DEFAULTS.store),s2.store||{});
+    return d2;
+  }
+  return clone(DEFAULTS);
+}
+var state=loadState();
+var view="home", showTxForm=false, resetArmed=false;
+function persist(){try{localStorage.setItem(LS_KEY,JSON.stringify(state))}catch(e){}}
+
+/* ============ helpers ============ */
+function $(s){return document.querySelector(s)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var CUR={USD:"$",EUR:"€",MAD:"د.م.",SAR:"ر.س",AED:"د.إ",GBP:"£"};
+function money(n,dec){
+  var v=Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:dec===0?0:2,maximumFractionDigits:dec===0?0:2});
+  var sym=CUR[state.currency]||"$";
+  /* Arabic-script symbols (د.م. / ر.س) read after the number, Latin ones before it */
+  return /[\u0600-\u06FF]/.test(sym)?v+" "+sym:sym+v;
+}
+function moneyHtml(n,dec,prefix){
+  return '<bdi class="money" dir="ltr">'+(prefix||"")+money(n,dec)+'</bdi>';
+}
+function isolateText(s){return "\u2066"+s+"\u2069"}
+function nowTime(){var d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
+function toast(msg){var el=$("#toast");el.textContent=msg;el.classList.add("show");
+  clearTimeout(toast._t);toast._t=setTimeout(function(){el.classList.remove("show")},2600)}
+function spark(change,seed){
+  var pts=[],v=18,up=change>=0;
+  for(var i=0;i<=10;i++){v+=(up?1:-1)*(0.6+((seed*(i+3))%5)*0.35)+(((seed+i*7)%3)-1)*1.4;
+    v=Math.max(3,Math.min(33,v));pts.push((i*7.6).toFixed(1)+","+(36-v).toFixed(1))}
+  return '<svg class="spark" width="76" height="38" viewBox="0 0 76 38" aria-hidden="true"><polyline points="'+pts.join(" ")+
+    '" fill="none" stroke="'+(up?"#2ee6a8":"#ff6b6b")+'" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+}
+
+/* ============ sound + vibration ============ */
+var audioCtx=null;
+function ensureAudio(){
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+  }catch(e){}
+}
+function tone(freq,at,dur,type,vol){
+  if(!audioCtx)return;
+  var o=audioCtx.createOscillator(),g=audioCtx.createGain(),t0=audioCtx.currentTime+at;
+  o.type=type||"sine";o.frequency.value=freq;
+  g.gain.setValueAtTime(0.0001,t0);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.001,vol),t0+0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  o.connect(g);g.connect(audioCtx.destination);o.start(t0);o.stop(t0+dur+0.05);
+}
+function playSound(){
+  if(!state.store.sound)return;
+  ensureAudio();if(!audioCtx)return;
+  var v=(state.store.volume/100)*0.5;
+  if(state.store.soundType==="ding"){tone(1568,0,.5,"sine",v);tone(2093,.09,.45,"sine",v*.7)}
+  else if(state.store.soundType==="bell"){tone(1175,0,.7,"triangle",v);tone(1760,.02,.6,"sine",v*.6);tone(1175,.22,.7,"triangle",v*.8)}
+  else{ /* cash register */
+    tone(880,0,.12,"square",v*.35);tone(1319,.09,.14,"square",v*.35);
+    tone(1760,.18,.3,"triangle",v);tone(2637,.26,.42,"sine",v*.8);
+  }
+}
+function buzz(){if(state.store.vibrate&&navigator.vibrate){try{navigator.vibrate([90,60,140])}catch(e){}}}
+
+/* ============ store notifications engine ============ */
+var engine={running:false,timer:null,tick:null,sent:0,remaining:0,nextAt:0};
+function randomOrder(){
+  var list=state.store.products.split(",").map(function(s){return s.trim()}).filter(Boolean);
+  var product=list.length?list[Math.floor(Math.random()*list.length)]:"Order";
+  var lo=Math.min(state.store.minAmt,state.store.maxAmt),hi=Math.max(state.store.minAmt,state.store.maxAmt);
+  var amt=Math.round(lo+Math.random()*(hi-lo));
+  return {id:Date.now()+Math.random(),store:state.store.name||"Store",product:product,amt:amt,when:nowTime()};
+}
+function fireOrder(order){
+  playSound();buzz();
+  showBanner(order);
+  if(state.store.lockNotifs)addLockNotif(order);
+  if(state.store.sysNotif&&window.Notification&&Notification.permission==="granted"){
+    try{new Notification(t("newOrder"),{body:t("orderBody")
+      .replace("{store}",isolateText(order.store))
+      .replace("{product}",isolateText(order.product))+" · "+isolateText("+"+money(order.amt,0))})}catch(e){}
+  }
+  state.orders.unshift(order);state.orders=state.orders.slice(0,40);
+  if(state.store.addToBalance){
+    state.balance+=order.amt;
+    state.tx.unshift({id:Date.now(),name:order.store+" — "+order.product,nameKey:"",amt:order.amt,when:order.when,icon:"🛍️"});
+  }
+  persist();
+  var ae=document.activeElement;
+  var editing=ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName);
+  if((view==="home"||view==="alerts")&&!editing)render();else updateStatus();
+}
+function orderBodyHtml(o){return esc(t("orderBody")).replace("{store}","<bdi>"+esc(o.store)+"</bdi>").replace("{product}","<bdi>"+esc(o.product)+"</bdi>")}
+function showBanner(order){
+  if(lockOpen)return; /* on the lock screen the order stacks under the clock instead */
+  var wrap=$("#bannerWrap");
+  var b=document.createElement("button");b.type="button";b.className="banner";
+  b.innerHTML='<span class="appIc">🛍️</span><span class="bMain">'+
+    '<span class="bTop"><span>'+esc(order.store)+'</span><span>'+t("justNow")+'</span></span>'+
+    '<strong>'+t("newOrder")+' '+moneyHtml(order.amt,0,"+")+'</strong>'+
+    '<p>'+orderBodyHtml(order)+'</p></span>';
+  b.onclick=function(){dismiss(b)};
+  wrap.appendChild(b);
+  while(wrap.children.length>3)wrap.removeChild(wrap.firstChild);
+  setTimeout(function(){dismiss(b)},6500);
+  function dismiss(el){if(!el.parentNode)return;el.classList.add("hide");
+    setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},320)}
+}
+function scheduleNext(){
+  if(!engine.running)return;
+  if(engine.remaining===0){stopEngine();return}
+  var lo=Math.min(state.store.minGap,state.store.maxGap),hi=Math.max(state.store.minGap,state.store.maxGap);
+  var gap=(lo+Math.random()*(hi-lo))*1000;
+  engine.nextAt=Date.now()+gap;
+  engine.timer=setTimeout(function(){
+    if(!engine.running)return;
+    engine.sent++;if(engine.remaining>0)engine.remaining--;
+    fireOrder(randomOrder());
+    scheduleNext();updateStatus();
+  },gap);
+  updateStatus();
+}
+function startEngine(){
+  ensureAudio();
+  engine.running=true;engine.sent=0;
+  engine.remaining=state.store.count>0?state.store.count:-1;
+  /* first order quickly so the user sees it works */
+  engine.nextAt=Date.now()+1200;
+  engine.timer=setTimeout(function(){
+    if(!engine.running)return;
+    engine.sent++;if(engine.remaining>0)engine.remaining--;
+    fireOrder(randomOrder());scheduleNext();updateStatus();
+  },1200);
+  engine.tick=setInterval(updateStatus,500);
+  updateStatus();
+}
+function stopEngine(){
+  engine.running=false;
+  clearTimeout(engine.timer);clearInterval(engine.tick);
+  if(navigator.vibrate)try{navigator.vibrate(0)}catch(e){}
+  updateStatus();
+}
+function updateStatus(){
+  var el=$("#engineStatus");if(!el)return;
+  var secs=engine.running?Math.max(0,Math.ceil((engine.nextAt-Date.now())/1000)):0;
+  el.innerHTML='<span class="dot'+(engine.running?" on":"")+'"></span><span><strong>'+
+    (engine.running?t("running"):t("stopped"))+'</strong><small>'+
+    t("sent")+": "+engine.sent+
+    (engine.remaining>0?" · "+t("remaining")+": "+engine.remaining:"")+
+    (engine.running?" · "+t("nextIn")+" "+secs+" "+t("seconds"):"")+"</small></span>";
+  var sb=$("#startStopBtn");
+  if(sb){sb.textContent=engine.running?t("stop"):t("start");
+    sb.className="bigBtn"+(engine.running?" danger":"")}
+}
+
+/* ============ lock screen ============ */
+var lockNotifs=[],lockOpen=false;
+function addLockNotif(order){
+  lockNotifs.unshift(order);lockNotifs=lockNotifs.slice(0,6);renderLockNotifs();
+}
+function renderLockNotifs(){
+  var box=$("#lockNotifs");if(!box)return;
+  if(!lockNotifs.length){box.innerHTML="";return}
+  box.innerHTML=lockNotifs.map(function(o){
+    return '<div class="lockNotif"><span class="appIc">🛍️</span><span>'+
+      '<strong>'+t("newOrder")+' '+moneyHtml(o.amt,0,"+")+'</strong>'+
+      '<p>'+orderBodyHtml(o)+' · <bdi dir="ltr">'+o.when+'</bdi></p></span></div>';
+  }).join("");
+  var hint=$("#lockHint");if(hint)hint.textContent=lockNotifs.length?"":t("lockEmpty");
+}
+function tickClock(){
+  var d=new Date(),loc=state.lang==="ar"?"ar-MA":"en-US";
+  $("#lockTime").textContent=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+  try{$("#lockDate").textContent=d.toLocaleDateString(loc,{weekday:"long",day:"numeric",month:"long"})}
+  catch(e){$("#lockDate").textContent=d.toDateString()}
+}
+setInterval(tickClock,1000);
+function openLock(){
+  ensureAudio();lockOpen=true;document.body.classList.add("lockOpen");
+  $("#bannerWrap").innerHTML=""; /* no heads-up banner over the clock */
+  tickClock();renderLockNotifs();
+  $("#lockHint").textContent=lockNotifs.length?"":t("lockEmpty");
+  $("#unlockBtn").textContent="🔓 "+t("unlock");
+  var l=$("#lock");l.classList.add("open");l.setAttribute("aria-hidden","false");
+}
+function closeLock(){lockOpen=false;document.body.classList.remove("lockOpen");
+  var l=$("#lock");l.classList.remove("open");l.setAttribute("aria-hidden","true")}
+var touchY=null;
+document.addEventListener("DOMContentLoaded",function(){
+  $("#unlockBtn").addEventListener("click",closeLock);
+  var l=$("#lock");
+  l.addEventListener("touchstart",function(e){touchY=e.touches[0].clientY},{passive:true});
+  l.addEventListener("touchend",function(e){
+    if(touchY!==null&&touchY-e.changedTouches[0].clientY>70)closeLock();touchY=null;
+  },{passive:true});
+});
+
+/* ============ scene mode ============ */
+var tapCount=0,tapTimer=null;
+function enterScene(){
+  ensureAudio();
+  document.body.classList.add("scene");
+  $("#sceneHint").textContent=t("sceneHint");
+  if(document.documentElement.requestFullscreen){
+    document.documentElement.requestFullscreen().catch(function(){});
+  }
+}
+function exitScene(){
+  document.body.classList.remove("scene");
+  if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){});
+}
+document.addEventListener("click",function(){
+  if(!document.body.classList.contains("scene"))return;
+  tapCount++;clearTimeout(tapTimer);
+  tapTimer=setTimeout(function(){tapCount=0},700);
+  if(tapCount>=3){tapCount=0;exitScene()}
+});
+
+/* ============ templates ============ */
+function applyTemplate(n){
+  if(n===1){state.balance=1245800;state.tx=[
+    {id:1,nameKey:"salary",name:"",amt:45000,when:"08:00",icon:"💼"},
+    {id:2,nameKey:"transfer",name:"",amt:120000,when:"09:30",icon:"🏦"},
+    {id:3,nameKey:"cryptoProfit",name:"",amt:86500,when:"11:15",icon:"📈"}]}
+  if(n===2){state.balance=48230;state.store.count=20;state.store.minGap=3;state.store.maxGap=8;state.tx=[
+    {id:1,nameKey:"saleFrom",name:"",amt:899,when:"10:01",icon:"🛍️"},
+    {id:2,nameKey:"saleFrom",name:"",amt:649,when:"10:03",icon:"🛍️"},
+    {id:3,nameKey:"saleFrom",name:"",amt:1249,when:"10:05",icon:"🛍️"}]}
+  if(n===3){state.balance=386400;
+    state.assets.forEach(function(a){a.change=Math.abs(a.change)*1.8});
+    state.tx=[{id:1,nameKey:"cryptoProfit",name:"",amt:54200,when:"07:45",icon:"🚀"},
+             {id:2,nameKey:"transfer",name:"",amt:20000,when:"09:10",icon:"🏦"}]}
+  if(n===4){state.balance=7350;state.tx=[
+    {id:1,nameKey:"salary",name:"",amt:6500,when:"08:30",icon:"💼"},
+    {id:2,nameKey:"rent",name:"",amt:-1800,when:"10:00",icon:"🏠"},
+    {id:3,nameKey:"food",name:"",amt:-240,when:"13:20",icon:"🍽️"}]}
+  persist();view="home";render();toast(t("applied"));
+}
+
+/* ============ render ============ */
+var NAV=[
+ {id:"home",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg>'},
+ {id:"wallet",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5"/><path d="M4 15c4-6 7 2 11-4l5-6"/></svg>'},
+ {id:"alerts",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>'},
+ {id:"scenes",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>'},
+ {id:"settings",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/></svg>'}
+];
+function txName(x){return x.nameKey?t(x.nameKey):x.name}
+function headerHtml(){
+  var initial=(state.name||"W").trim().charAt(0).toUpperCase();
+  return '<header><div class="avatar">'+esc(initial)+'</div>'+
+   '<div class="hello"><small>'+t("hello")+'</small><strong>'+esc(state.name)+'</strong></div>'+
+   '<button class="langBtn" id="langBtn" type="button">'+(state.lang==="ar"?"EN":"عربي")+'</button>'+
+   '<button class="sceneBtn" id="sceneBtn" type="button">▶ '+t("scene")+'</button></header>';
+}
+function balanceHtml(){
+  var month=state.tx.reduce(function(s,x){return s+x.amt},0);
+  return '<section class="balanceCard"><div class="lbl">'+t("balance")+'</div>'+
+   '<div class="balanceRow"><div class="balance">'+(state.hideBalance?"••••••":money(state.balance))+'</div>'+
+   '<button class="eyeBtn" id="eyeBtn" type="button" aria-label="show/hide">'+(state.hideBalance?"🙈":"👁️")+'</button></div>'+
+   '<div class="delta">'+(state.hideBalance?'••••••':moneyHtml(Math.abs(month),0,month>=0?"▲ +":"▼ −"))+' · '+t("thisMonth")+'</div>'+
+   '<div class="bankCard"><div class="top"><span>'+esc(state.bank)+'</span><span class="chip"></span></div>'+
+   '<div class="cardNum">•••• •••• •••• '+esc(state.cardLast4)+'</div>'+
+   '<div class="bot"><span>'+esc(state.name)+'</span><span>'+state.currency+'</span></div></div></section>';
+}
+function homeHtml(){
+  var tx=state.tx.length?state.tx.map(function(x){
+    return '<div class="row"><span class="rowIcon">'+x.icon+'</span>'+
+     '<span class="rowMain"><strong>'+esc(txName(x))+'</strong><small>'+x.when+'</small></span>'+
+     '<span class="amt '+(x.amt>=0?"pos":"neg")+'" dir="ltr">'+(x.amt>=0?"+":"−")+money(Math.abs(x.amt),0)+'</span>'+
+     '<button class="delBtn hideScene" data-del-tx="'+x.id+'" type="button" aria-label="delete">🗑</button></div>';
+  }).join(""):'<div class="empty">'+esc(t("noTx")).replace(/\n/g,"<br>")+'</div>';
+  var form=showTxForm?'<div class="panel hideScene"><strong>'+t("addTx")+'</strong>'+
+    '<label class="f">'+t("txName")+'</label><input type="text" id="txNameIn" autocomplete="off">'+
+    '<div class="grid2"><div><label class="f">'+t("txAmount")+'</label><input type="number" id="txAmtIn" inputmode="decimal" min="0"></div>'+
+    '<div><label class="f">'+t("txType")+'</label><select id="txTypeIn"><option value="1">'+t("income")+'</option><option value="-1">'+t("expense")+'</option></select></div></div>'+
+    '<button class="bigBtn" id="txSave" type="button">'+t("save")+'</button></div>':"";
+  return balanceHtml()+
+   '<div class="quick">'+
+    '<button id="qIncome" type="button"><span class="ic">＋</span>'+t("income")+'</button>'+
+    '<button id="qExpense" type="button"><span class="ic">−</span>'+t("expense")+'</button>'+
+    '<button id="qNotify" type="button"><span class="ic">🔔</span>'+t("notify")+'</button>'+
+    '<button id="qLock" type="button"><span class="ic">🔒</span>'+t("lock")+'</button></div>'+
+   form+
+   '<h2 class="sec">'+t("recent")+'<button id="addTxBtn" class="hideScene" type="button">＋ '+t("add")+'</button></h2>'+
+   '<div class="panel">'+tx+'</div>';
+}
+function walletHtml(){
+  var total=state.assets.reduce(function(s,a){return s+a.price*a.qty},0);
+  var rows=state.assets.map(function(a,i){
+    return '<div class="row asset"><span class="rowIcon">'+a.icon+'</span>'+
+     '<span class="rowMain"><strong><bdi dir="ltr">'+a.sym+'</bdi> · '+esc(a.name)+'</strong><small>'+moneyHtml(a.price,0)+' · '+t("holdings")+': <bdi dir="ltr">'+a.qty+'</bdi></small></span>'+
+     spark(a.change,i+2)+
+     '<span><span class="amt" dir="ltr">'+money(a.price*a.qty,0)+'</span><br><span class="change '+(a.change>=0?"up":"down")+'" dir="ltr">'+
+       (a.change>=0?"▲ +":"▼ ")+a.change.toFixed(1)+'%</span></span></div>'+
+     '<div class="row" style="padding-top:0"><span class="rowMain"><small>'+t("holdings")+' '+a.sym+'</small></span>'+
+     '<span class="stepper"><button data-asset="'+i+'" data-d="-1" type="button">−</button>'+
+     '<button data-asset="'+i+'" data-d="1" type="button">＋</button></span></div>';
+  }).join("");
+  return '<section class="balanceCard"><div class="lbl">'+t("portfolio")+'</div>'+
+   '<div class="balanceRow"><div class="balance">'+money(total,0)+'</div></div>'+
+   '<div class="delta"><bdi class="money" dir="ltr">▲ +8.4%</bdi> · '+t("thisMonth")+'</div></section>'+
+   '<h2 class="sec">'+t("assets")+'</h2><div class="panel">'+rows+'</div>';
+}
+function toggleRow(key,label,sub){
+  return '<div class="toggleRow"><span class="t"><strong>'+label+'</strong><small>'+sub+'</small></span>'+
+   '<button class="switch" role="switch" aria-checked="'+!!state.store[key]+'" data-toggle="'+key+'" type="button" aria-label="'+label+'"></button></div>';
+}
+function rangeRow(id,label,val,min,max,step,unit){
+  return '<label class="f">'+label+' · <span class="rangeVal" id="'+id+'Val">'+val+(unit||"")+'</span></label>'+
+   '<input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'">';
+}
+function alertsHtml(){
+  var s=state.store;
+  var hist=state.orders.length?state.orders.map(function(o){
+    return '<div class="row"><span class="rowIcon">🛍️</span><span class="rowMain"><strong>'+
+     esc(o.product)+'</strong><small>'+esc(o.store)+' · '+o.when+'</small></span>'+
+     '<span class="amt pos" dir="ltr">+'+money(o.amt,0)+'</span></div>';
+  }).join(""):'<div class="empty">'+t("noOrders")+'</div>';
+  return '<h2 class="sec" style="margin-top:4px">'+t("storeTitle")+'</h2><p class="note" style="margin-top:-6px">'+t("storeSub")+'</p>'+
+   '<div class="status" id="engineStatus"></div>'+
+   '<button class="bigBtn" id="startStopBtn" type="button"></button>'+
+   '<button class="bigBtn secondary" id="testBtn" type="button">🔔 '+t("testNow")+'</button>'+
+   '<div class="panel" style="margin-top:16px">'+
+    '<label class="f">'+t("storeName")+'</label><input type="text" id="storeNameIn" value="'+esc(s.name)+'">'+
+    '<label class="f">'+t("products")+'</label><textarea id="productsIn">'+esc(s.products)+'</textarea>'+
+    '<label class="f">'+t("orderCount")+'</label><input type="number" id="countIn" inputmode="numeric" min="0" max="999" value="'+s.count+'">'+
+    rangeRow("minGap",t("minGap"),s.minGap,2,60,1,"s")+
+    rangeRow("maxGap",t("maxGap"),s.maxGap,2,120,1,"s")+
+    '<div class="grid2"><div><label class="f">'+t("minAmt")+'</label><input type="number" id="minAmtIn" inputmode="numeric" value="'+s.minAmt+'"></div>'+
+    '<div><label class="f">'+t("maxAmt")+'</label><input type="number" id="maxAmtIn" inputmode="numeric" value="'+s.maxAmt+'"></div></div>'+
+   '</div>'+
+   '<div class="panel">'+
+    toggleRow("sound",t("sound"),t("soundSub"))+
+    '<label class="f">'+t("soundType")+'</label><select id="soundTypeIn">'+
+      '<option value="cash"'+(s.soundType==="cash"?" selected":"")+'>'+t("cash")+'</option>'+
+      '<option value="ding"'+(s.soundType==="ding"?" selected":"")+'>'+t("ding")+'</option>'+
+      '<option value="bell"'+(s.soundType==="bell"?" selected":"")+'>'+t("bell")+'</option></select>'+
+    rangeRow("volume",t("volume"),s.volume,0,100,5,"%")+
+    toggleRow("vibrate",t("vibrate"),t("vibrateSub"))+
+    toggleRow("addToBalance",t("addToBalance"),t("addToBalanceSub"))+
+    toggleRow("lockNotifs",t("lockNotifs"),t("lockNotifsSub"))+
+    toggleRow("sysNotif",t("sysNotif"),t("sysNotifSub"))+
+    '<button class="bigBtn secondary" id="sysBtn" type="button">📲 '+t("enableSys")+'</button>'+
+   '</div>'+
+   '<h2 class="sec">'+t("history")+'<button id="clearOrders" type="button">'+t("clear")+'</button></h2>'+
+   '<div class="panel">'+hist+'</div>';
+}
+function scenesHtml(){
+  var tpl=[[1,"👑","tpl1","tpl1s"],[2,"🔥","tpl2","tpl2s"],[3,"🚀","tpl3","tpl3s"],[4,"💼","tpl4","tpl4s"]]
+   .map(function(x){return '<button class="tpl" data-tpl="'+x[0]+'" type="button"><span class="e">'+x[1]+
+     '</span><strong>'+t(x[2])+'</strong><small>'+t(x[3])+'</small></button>'}).join("");
+  var saved=state.scenes.length?state.scenes.map(function(sc,i){
+    return '<div class="row"><span class="rowIcon">🎬</span><span class="rowMain"><strong>'+esc(sc.name)+
+     '</strong><small>'+moneyHtml(sc.data.balance,0)+'</small></span>'+
+     '<button class="langBtn" data-load-scene="'+i+'" type="button">'+t("load")+'</button>'+
+     '<button class="delBtn" data-del-scene="'+i+'" type="button" aria-label="delete">🗑</button></div>';
+  }).join(""):'<div class="empty">'+t("noScenes")+'</div>';
+  return '<h2 class="sec" style="margin-top:4px">'+t("templates")+'</h2><div class="tplGrid">'+tpl+'</div>'+
+   '<h2 class="sec">'+t("savedScenes")+'</h2><div class="panel">'+saved+
+   '<label class="f">'+t("sceneName")+'</label><input type="text" id="sceneNameIn" autocomplete="off">'+
+   '<button class="bigBtn" id="saveSceneBtn" type="button">💾 '+t("saveScene")+'</button></div>';
+}
+function settingsHtml(){
+  var curs=Object.keys(CUR).map(function(c){
+    return '<option value="'+c+'"'+(state.currency===c?" selected":"")+'>'+c+' '+CUR[c]+'</option>'}).join("");
+  return '<h2 class="sec" style="margin-top:4px">'+t("profile")+'</h2><div class="panel">'+
+    '<label class="f">'+t("yourName")+'</label><input type="text" id="nameIn" value="'+esc(state.name)+'">'+
+    '<label class="f">'+t("bankName")+'</label><input type="text" id="bankIn" value="'+esc(state.bank)+'">'+
+    '<div class="grid2"><div><label class="f">'+t("balanceEdit")+'</label><input type="number" id="balIn" inputmode="decimal" value="'+state.balance+'"></div>'+
+    '<div><label class="f">'+t("currency")+'</label><select id="curIn">'+curs+'</select></div></div>'+
+    '<label class="f">'+t("cardLast4")+'</label><input type="text" id="cardIn" inputmode="numeric" maxlength="4" value="'+esc(state.cardLast4)+'">'+
+    '<label class="f">'+t("language")+'</label><select id="langIn">'+
+      '<option value="ar"'+(state.lang==="ar"?" selected":"")+'>العربية</option>'+
+      '<option value="en"'+(state.lang==="en"?" selected":"")+'>English</option></select>'+
+   '</div>'+
+   '<h2 class="sec">📱 '+t("installTitle")+'</h2><div class="panel">'+
+    '<p class="note">'+t("installSub")+'</p>'+
+    '<button class="bigBtn gold" id="downloadBtn" type="button">'+t("downloadHtml")+'</button>'+
+    '<button class="bigBtn secondary" id="installBtn" type="button">📲 '+t("installBtn")+'</button>'+
+    '<p class="note" id="installHint">'+t(isStandalone()?"alreadyInstalled":deferredInstall?"installReady":"installUnavailable")+'</p>'+
+    '<p><strong>'+t("android")+'</strong></p><ol class="steps">'+
+      t("androidSteps").map(function(s){return "<li>"+esc(s)+"</li>"}).join("")+'</ol>'+
+    '<p><strong>'+t("iphone")+'</strong></p><ol class="steps">'+
+      t("iphoneSteps").map(function(s){return "<li>"+esc(s)+"</li>"}).join("")+'</ol>'+
+   '</div>'+
+   '<button class="bigBtn danger" id="resetBtn" type="button">'+(resetArmed?t("resetConfirm"):t("reset"))+'</button>'+
+   '<p class="note" style="text-align:center;margin-top:18px">'+t("fictional")+'</p>';
+}
+function render(){
+  document.documentElement.lang=state.lang;
+  document.documentElement.dir=t("dir");
+  var body=view==="home"?homeHtml():view==="wallet"?walletHtml():
+           view==="alerts"?alertsHtml():view==="scenes"?scenesHtml():settingsHtml();
+  $("#app").innerHTML=headerHtml()+'<main class="view active">'+body+'</main>';
+  $("#navInner").innerHTML=NAV.map(function(n){
+    return '<button class="navBtn'+(view===n.id?" active":"")+'" data-nav="'+n.id+'" type="button">'+
+      n.icon+'<span>'+t(n.id)+'</span></button>'}).join("");
+  bind();updateStatus();
+}
+function on(id,ev,fn){var el=document.getElementById(id);if(el)el.addEventListener(ev,fn)}
+function bind(){
+  document.querySelectorAll("[data-nav]").forEach(function(b){
+    b.onclick=function(){view=b.getAttribute("data-nav");resetArmed=false;render();
+      window.scrollTo({top:0})}});
+  on("langBtn","click",function(){state.lang=state.lang==="ar"?"en":"ar";persist();render()});
+  on("sceneBtn","click",enterScene);
+  on("eyeBtn","click",function(){state.hideBalance=!state.hideBalance;persist();render()});
+  on("qLock","click",openLock);
+  on("qNotify","click",function(){ensureAudio();fireOrder(randomOrder())});
+  on("qIncome","click",function(){showTxForm=true;render();
+    var s=$("#txTypeIn");if(s)s.value="1";var n=$("#txNameIn");if(n)n.focus()});
+  on("qExpense","click",function(){showTxForm=true;render();
+    var s=$("#txTypeIn");if(s)s.value="-1";var n=$("#txNameIn");if(n)n.focus()});
+  on("addTxBtn","click",function(){showTxForm=!showTxForm;render()});
+  on("txSave","click",function(){
+    var name=$("#txNameIn").value.trim(),amt=parseFloat($("#txAmtIn").value),
+        sign=parseInt($("#txTypeIn").value,10);
+    if(!name||!(amt>0)){toast(t("fillTx"));return}
+    state.tx.unshift({id:Date.now(),name:name,nameKey:"",amt:sign*amt,when:nowTime(),
+      icon:sign>0?"💰":"🧾"});
+    state.balance+=sign*amt;showTxForm=false;persist();render();toast(t("saved"));
+  });
+  document.querySelectorAll("[data-del-tx]").forEach(function(b){
+    b.onclick=function(){var id=b.getAttribute("data-del-tx");
+      var gone=state.tx.filter(function(x){return String(x.id)===id})[0];
+      if(gone)state.balance-=gone.amt;
+      state.tx=state.tx.filter(function(x){return String(x.id)!==id});
+      persist();render()}});
+  document.querySelectorAll("[data-asset]").forEach(function(b){
+    b.onclick=function(){var a=state.assets[+b.getAttribute("data-asset")];
+      var step=a.price>1000?0.05:a.price>300?1:10;
+      a.qty=Math.max(0,Math.round((a.qty+step*+b.getAttribute("data-d"))*100)/100);
+      persist();render()}});
+  document.querySelectorAll("[data-tpl]").forEach(function(b){
+    b.onclick=function(){applyTemplate(+b.getAttribute("data-tpl"))}});
+  on("saveSceneBtn","click",function(){
+    var name=$("#sceneNameIn").value.trim();
+    if(!name){toast(t("fillScene"));return}
+    var data=clone(state);delete data.scenes;
+    state.scenes.unshift({name:name,data:data});persist();render();toast(t("saved"));
+  });
+  document.querySelectorAll("[data-load-scene]").forEach(function(b){
+    b.onclick=function(){var sc=state.scenes[+b.getAttribute("data-load-scene")];
+      var keep=state.scenes;state=clone(sc.data);state.scenes=keep;
+      persist();view="home";render();toast(t("applied"))}});
+  document.querySelectorAll("[data-del-scene]").forEach(function(b){
+    b.onclick=function(){state.scenes.splice(+b.getAttribute("data-del-scene"),1);
+      persist();render();toast(t("deleted"))}});
+
+  /* alerts controls */
+  on("startStopBtn","click",function(){engine.running?stopEngine():startEngine()});
+  on("testBtn","click",function(){ensureAudio();fireOrder(randomOrder())});
+  on("clearOrders","click",function(){state.orders=[];persist();render()});
+  document.querySelectorAll("[data-toggle]").forEach(function(b){
+    b.onclick=function(){var k=b.getAttribute("data-toggle");
+      state.store[k]=!state.store[k];persist();render();
+      if(k==="sound"&&state.store.sound)playSound();
+      if(k==="vibrate"&&state.store.vibrate)buzz()}});
+  [["storeNameIn","name","text"],["productsIn","products","text"],
+   ["countIn","count","num"],["minAmtIn","minAmt","num"],["maxAmtIn","maxAmt","num"]
+  ].forEach(function(cfg){
+    on(cfg[0],"input",function(e){
+      state.store[cfg[1]]=cfg[2]==="num"?(parseFloat(e.target.value)||0):e.target.value;
+      persist()})});
+  [["minGap","s"],["maxGap","s"],["volume","%"]].forEach(function(cfg){
+    on(cfg[0],"input",function(e){
+      state.store[cfg[0]]=parseFloat(e.target.value);
+      var v=document.getElementById(cfg[0]+"Val");
+      if(v)v.textContent=e.target.value+cfg[1];persist()});
+    on(cfg[0],"change",function(){if(cfg[0]==="volume")playSound()});
+  });
+  on("soundTypeIn","change",function(e){state.store.soundType=e.target.value;persist();playSound()});
+  on("sysBtn","click",function(){
+    if(!window.Notification){toast(t("sysDenied"));return}
+    Notification.requestPermission().then(function(p){
+      if(p==="granted"){state.store.sysNotif=true;persist();render();toast(t("sysOn"))}
+      else toast(t("sysDenied"));
+    }).catch(function(){toast(t("sysDenied"))});
+  });
+
+  /* settings */
+  [["nameIn","name"],["bankIn","bank"],["cardIn","cardLast4"]].forEach(function(cfg){
+    on(cfg[0],"input",function(e){state[cfg[1]]=e.target.value;persist()});
+    on(cfg[0],"change",render);
+  });
+  on("balIn","input",function(e){state.balance=parseFloat(e.target.value)||0;persist()});
+  on("curIn","change",function(e){state.currency=e.target.value;persist();render()});
+  on("langIn","change",function(e){state.lang=e.target.value;persist();render()});
+  on("downloadBtn","click",downloadHtml);
+  on("installBtn","click",installApp);
+  on("resetBtn","click",function(){
+    if(!resetArmed){resetArmed=true;render();return}
+    stopEngine();lockNotifs=[];state=clone(DEFAULTS);resetArmed=false;
+    try{localStorage.removeItem(LS_KEY)}catch(e){}
+    persist();view="home";render();toast(t("saved"));
+  });
+}
+
+/* ============ export / install ============ */
+function downloadHtml(){
+  var root=document.documentElement.cloneNode(true);
+  var bw=root.querySelector("#bannerWrap");if(bw)bw.innerHTML="";
+  var lk=root.querySelector("#lock");
+  if(lk){lk.classList.remove("open");lk.setAttribute("aria-hidden","true");
+    var ln=lk.querySelector("#lockNotifs");if(ln)ln.innerHTML=""}
+  var te=root.querySelector("#toast");if(te){te.classList.remove("show");te.textContent=""}
+  var bd=root.querySelector("body");if(bd)bd.removeAttribute("class");
+  var sh=root.querySelector("#sceneHint");if(sh)sh.textContent="";
+  var html="<!doctype html>\n"+root.outerHTML;
+  var payload=JSON.stringify(state).replace(/</g,"\\u003c");
+  html=html.replace('<script id="app-script">',
+    '<script>window.__EXPORTED_STATE__='+payload+';<\/script>\n<script id="app-script">');
+  var blob=new Blob([html],{type:"text/html;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="wealth-scene-simulator.html";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+  toast(t("downloaded"));
+}
+var deferredInstall=null;
+window.addEventListener("beforeinstallprompt",function(e){
+  e.preventDefault();deferredInstall=e;
+  if(view==="settings")render();
+});
+window.addEventListener("appinstalled",function(){
+  deferredInstall=null;toast(t("installAccepted"));
+  if(view==="settings")render();
+});
+function isStandalone(){
+  return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||
+    window.navigator.standalone===true;
+}
+function installApp(){
+  if(isStandalone()){toast(t("alreadyInstalled"));return}
+  if(deferredInstall){
+    var promptEvent=deferredInstall;deferredInstall=null;
+    promptEvent.prompt();
+    if(promptEvent.userChoice){
+      promptEvent.userChoice.then(function(choice){
+        toast(t(choice.outcome==="accepted"?"installAccepted":"installDismissed"));
+        if(view==="settings")render();
+      }).catch(function(){if(view==="settings")render()});
+    }
+    return;
+  }
+  /* No install dialog exists inside this window (no manifest/service worker
+     can be served from a single file or an embedded frame). Say so and point
+     at the steps instead of silently downloading the file as "install". */
+  toast(t("installUnavailable"));
+  var hint=$("#installHint");
+  if(hint)hint.scrollIntoView({behavior:"smooth",block:"center"});
+}
+document.addEventListener("pointerdown",ensureAudio,{once:true});
+render();tickClock();
+</script>
+</body>
+</html>
